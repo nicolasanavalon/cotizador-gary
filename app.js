@@ -793,8 +793,8 @@ function renderDespacho() {
   $('#despManualBox').style.display = ds.modo === 'manual' ? '' : 'none';
   if (document.activeElement !== $('#despCosto')) $('#despCosto').value = miles(ds.costo);
   const auto = Envio.destinoDe(D.cliente.region, D.cliente.comuna);
-  $('#despDestino').innerHTML = `<option value="">${auto ? 'Automático: ' + esc(auto) : 'Automático (elige región)'}</option>` +
-    Envio.DESTINOS.map(x => opt(x, ds.destino)).join('');
+  $('#despDestino').innerHTML = `<option value="">${auto ? `Automático: ${esc(auto)} (${Envio.rutaDe(auto)})` : 'Automático (elige región)'}</option>` +
+    Envio.DESTINOS.map(x => opt(x, ds.destino, `${x} (${Envio.rutaDe(x)})`)).join('');
   const c = ds.calc, el = $('#despCalc');
   if (!correos || !c) { el.innerHTML = ''; return; }
   if (c.error) { el.innerHTML = `<div class="warn-txt">${esc(c.error)}</div>`; return; }

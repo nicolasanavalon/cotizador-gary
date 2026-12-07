@@ -1,51 +1,37 @@
 /* Cotizador Gary — cálculo de despacho Correos de Chile.
  *
- * Tarifas: Brochure Empresa CorreosChile, vigencia desde octubre 2025 (exentas de IVA),
- * servicio "Paquete Express", ORIGEN VALPARAÍSO / VIÑA DEL MAR.
- *   - Domicilio: entrega en domicilio (2.1.1).
- *   - Sucursal: retiro en sucursal/agencia (2.1.2).
+ * Tarifas: Tarifario 2027 · Servicio Empresa CorreosChile (enero 2027, exentas de IVA),
+ * "Paquetería Express Domicilio (B2C)" (2.1) y "Paquetería Express Sucursal (B2C)" (2.2).
+ * Desde 2027 el precio depende de la RUTA, no de la ciudad. Origen: Valparaíso / Viña del Mar.
+ *   - INTRA: misma ciudad (Gran Valparaíso: Valparaíso, Viña del Mar, Concón, Quilpué, Villa Alemana).
+ *   - CERCA: de Copiapó a Puerto Montt (incluye Chiloé).
+ *   - LEJOS: Arica a Antofagasta (incluye Calama), Coyhaique y Punta Arenas.
  * Rangos de peso (kg) hasta 1,5 · 3 · 6 · 10 · 15 y luego valor por kilo adicional.
  * Se cobra el mayor entre peso físico y volumétrico (largo×ancho×alto en cm / 4000).
- * Zonas secundarias: +20%. Máx. 50 kg físicos / 250 kg volumen por pieza; suma de lados ≤ 3 m.
+ * Zonas secundarias: +20%. Máx. 50 kg físicos / 250 kg volumen por pieza.
  */
 'use strict';
 
 const Envio = (() => {
   const RANGOS = [1.5, 3, 6, 10, 15];
-  // destino: [hasta 1,5, 3, 6, 10, 15, kilo adicional]
-  const TARIFAS = {
-    domicilio: {
-      'Arica, Iquique': [12100, 24040, 46297, 76216, 76216, 3201],
-      'Antofagasta': [10478, 18032, 32533, 52859, 56999, 2753],
-      'Calama': [11886, 21628, 39042, 66591, 66591, 2860],
-      'Copiapó': [6007, 7394, 8877, 12932, 13732, 758],
-      'La Serena, Coquimbo': [6413, 7640, 10446, 12335, 13071, 715],
-      'Valparaíso, Viña del Mar': [4652, 4823, 5346, 5527, 6199, 352],
-      'Santiago': [5954, 7330, 9752, 11833, 12537, 726],
-      'Rancagua, San Fernando': [6029, 6989, 9688, 11673, 12388, 694],
-      'Curicó, Talca, Chillán, Concepción, Los Ángeles': [6029, 6903, 9390, 11886, 12612, 843],
-      'Temuco, Valdivia, Osorno': [6317, 7330, 10446, 12441, 13209, 928],
-      'Puerto Montt, Pto. Varas, Castro': [6583, 8664, 11940, 12772, 14191, 928],
-      'Coyhaique': [13530, 20945, 38519, 60179, 73580, 3649],
-      'Punta Arenas': [14138, 20764, 38199, 59976, 73324, 3649],
-    },
-    sucursal: {
-      'Arica, Iquique': [11492, 22834, 43982, 72407, 72407, 3041],
-      'Antofagasta': [9955, 17136, 30911, 50213, 54150, 2614],
-      'Calama': [11289, 20550, 37089, 63262, 63262, 2721],
-      'Copiapó': [5708, 7021, 8429, 12281, 13049, 715],
-      'La Serena, Coquimbo': [6093, 7256, 9923, 11716, 12420, 683],
-      'Valparaíso, Viña del Mar': [4417, 4577, 5079, 5250, 5890, 331],
-      'Santiago': [5655, 6968, 9262, 11246, 11908, 694],
-      'Rancagua, San Fernando': [5730, 6637, 9208, 11086, 11769, 662],
-      'Curicó, Talca, Chillán, Concepción, Los Ángeles': [5730, 6562, 8920, 11289, 11982, 800],
-      'Temuco, Valdivia, Osorno': [5997, 6968, 9923, 11822, 12548, 886],
-      'Puerto Montt, Pto. Varas, Castro': [6253, 8227, 11342, 12132, 13487, 886],
-      'Coyhaique': [12857, 19900, 36598, 57170, 69899, 3468],
-      'Punta Arenas': [13434, 19729, 36289, 56978, 69654, 3468],
-    },
+  // ruta: [hasta 1,5, 3, 6, 10, 15, kilo adicional]
+  const TARIFAS_RUTA = {
+    domicilio: { INTRA: [4236, 4385, 4898, 5367, 5700, 354], CERCA: [6163, 7636, 10546, 12104, 12697, 794], LEJOS: [11047, 17625, 33324, 49326, 53992, 2191] },
+    sucursal: { INTRA: [4024, 4166, 4653, 5099, 5415, 336], CERCA: [5855, 7254, 10019, 11499, 12062, 754], LEJOS: [10495, 16744, 31658, 46860, 51292, 2081] },
   };
-  const DESTINOS = Object.keys(TARIFAS.domicilio);
+  // destinos que se eligen en la cotización → ruta desde Valparaíso/Viña
+  const RUTA = {
+    'Arica, Iquique': 'LEJOS', 'Antofagasta': 'LEJOS', 'Calama': 'LEJOS',
+    'Copiapó': 'CERCA', 'La Serena, Coquimbo': 'CERCA',
+    'Valparaíso, Viña del Mar': 'INTRA', 'Resto Región de Valparaíso': 'CERCA',
+    'Santiago': 'CERCA', 'Rancagua, San Fernando': 'CERCA', 'Curicó, Talca, Chillán, Concepción, Los Ángeles': 'CERCA',
+    'Temuco, Valdivia, Osorno': 'CERCA', 'Puerto Montt, Pto. Varas, Castro': 'CERCA',
+    'Coyhaique': 'LEJOS', 'Punta Arenas': 'LEJOS',
+  };
+  const TARIFAS = { domicilio: {}, sucursal: {} };
+  for (const sv of ['domicilio', 'sucursal']) for (const [dest, ruta] of Object.entries(RUTA)) TARIFAS[sv][dest] = TARIFAS_RUTA[sv][ruta];
+  const rutaDe = destino => RUTA[destino] || '';
+  const DESTINOS = Object.keys(RUTA);
 
   const sinTilde = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -57,7 +43,10 @@ const Envio = (() => {
     if (r.includes('antofagasta')) return c.includes('calama') ? 'Calama' : 'Antofagasta';
     if (r.includes('atacama')) return 'Copiapó';
     if (r.includes('coquimbo')) return 'La Serena, Coquimbo';
-    if (r.includes('valparaiso')) return 'Valparaíso, Viña del Mar';
+    if (r.includes('valparaiso')) {
+      const granValpo = ['valparaiso', 'vina del mar', 'vina', 'concon', 'quilpue', 'villa alemana'];
+      return !c || granValpo.some(x => c.includes(x)) ? 'Valparaíso, Viña del Mar' : 'Resto Región de Valparaíso';
+    }
     if (r.includes('metropolitana')) return 'Santiago';
     if (r.includes('higgins')) return 'Rancagua, San Fernando';
     if (r.includes('maule') || r.includes('nuble') || r.includes('biobio')) return 'Curicó, Talca, Chillán, Concepción, Los Ángeles';
@@ -191,5 +180,5 @@ const Envio = (() => {
     return { cajas: det, costo, avisos };
   }
 
-  return { DESTINOS, destinoDe, tarifa, empacar, precioManual, volumetrico };
+  return { DESTINOS, destinoDe, tarifa, empacar, precioManual, volumetrico, rutaDe };
 })();
