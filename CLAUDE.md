@@ -75,7 +75,10 @@ Estas reglas las definió el dueño del taller. Respetarlas siempre; no cambiarl
 - Márgenes se muestran sin decimales.
 
 ## Despacho
-- Correos de Chile, Paquete Express, origen Valparaíso/Viña (tarifas exentas de IVA).
+- Correos de Chile, Paquetería Express (domicilio o sucursal), origen Valparaíso/Viña (tarifas exentas de IVA).
+  **Tarifario 2027 (enero 2027)**: el precio va por **ruta**, no por ciudad: INTRA (Gran Valparaíso: Valparaíso, Viña,
+  Concón, Quilpué, Villa Alemana), CERCA (Copiapó a Puerto Montt, incl. Chiloé y resto de la región de Valparaíso),
+  LEJOS (Arica a Antofagasta/Calama, Coyhaique, Punta Arenas). Tramos 1,5/3/6/10/15 kg + kilo adicional; zona secundaria +20 %.
 - Se calcula para el pedido completo (cajas del taller) y **nunca aparece como ítem** en la
   cotización: se prorratea en los precios y se muestra "Despacho gratis".
 - Detalle por caja (corto): medidas de la caja, qué banderas lleva ("10 de 1,50×1,00 (caben 19)"), cuánto
